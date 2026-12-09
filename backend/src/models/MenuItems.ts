@@ -129,6 +129,17 @@ const menuItemSchema = new Schema<IMenuItem>(
     customizations: {
       type: [customizationGroupSchema],
       default: [],
+      validate: {
+        validator: (groups: ICustomizationGroup[]) =>
+          groups.every((group) =>
+            group.minSelections <= group.maxSelections &&
+            group.maxSelections <= group.options.length &&
+            (group.selectionType !== "single" ||
+              group.maxSelections === 1)
+          ),
+        message:
+          "Invalid customization selection rules. Check minimum, maximum and selection type.",
+      },
     },
   },
   {

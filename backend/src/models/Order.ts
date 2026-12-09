@@ -1,6 +1,16 @@
 
 import mongoose, { Schema, Document, Types } from "mongoose";
 
+type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "preparing"
+  | "ready"
+  | "out_for_delivery"
+  | "delivered"
+  | "collected"
+  | "cancelled";
+
 interface IOrderCustomization {
   groupName: string;
   optionName: string;
@@ -25,7 +35,7 @@ interface IDeliveryAddress {
 }
 
 interface IOrderStatusHistory {
-  status: string;
+  status: OrderStatus;
   changedAt: Date;
   changedBy?: Types.ObjectId;
 }
@@ -38,17 +48,8 @@ export interface IOrder extends Document {
   subtotalInCents: number;
   deliveryFeeInCents: number;
   totalInCents: number;
-  status:
-    | "pending"
-    | "confirmed"
-    | "preparing"
-    | "ready"
-    | "out_for_delivery"
-    | "delivered"
-    | "collected"
-    | "cancelled";
+  status: OrderStatus;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
-  payment?: Types.ObjectId;
   statusHistory: IOrderStatusHistory[];
   createdAt: Date;
   updatedAt: Date;
@@ -113,11 +114,26 @@ const orderItemSchema = new Schema<IOrderItem>(
 
 const deliveryAddressSchema = new Schema<IDeliveryAddress>(
   {
-    label: String,
-    street: String,
-    suburb: String,
-    city: String,
-    postalCode: String,
+    label: {
+      type: String,
+      required: true,
+    },
+    street: {
+      type: String,
+      required: true,
+    },
+    suburb: {
+      type: String,
+      required: true,
+    },
+    city: {
+      type: String,
+      required: true,
+    },
+    postalCode: {
+      type: String,
+      required: true,
+    },
   },
   { _id: false }
 );
@@ -211,10 +227,6 @@ const orderSchema = new Schema<IOrder>(
       enum: ["pending", "paid", "failed", "refunded"],
       default: "pending",
     },
-    payment: {
-      type: Schema.Types.ObjectId,
-      ref: "Payment",
-    },
     statusHistory: {
       type: [orderStatusHistorySchema],
       default: [],
@@ -224,6 +236,64 @@ const orderSchema = new Schema<IOrder>(
     timestamps: true,
   }
 );
+
+// Validate delivery details and order calculations.
+orderSchema.pre("validate", function () {
+  if (this.orderType === "delivery" && !this.deliveryAddress) {
+    this.invalidate(
+      "deliveryAddress",
+      "A delivery address is required for delivery orders"
+    );
+  }
+
+  if (this.orderType === "collection" && this.deliveryAddress) {
+    this.invalidate(
+      "deliveryAddress",
+      "Collection orders cannot have a delivery address"
+    );
+  }
+
+  if (this.orderType === "collection" && this.deliveryFeeInCents !== 0) {
+    this.invalidate(
+      "deliveryFeeInCents",
+      "Collection orders must have a delivery fee of zero"
+    );
+  }
+
+  const calculatedSubtotal = this.items.reduce((sum, item) => {
+    const customizationTotal = item.customizations.reduce(
+      (customizationSum, customization) =>
+        customizationSum + customization.priceAdjustmentInCents,
+      0
+    );
+
+    const calculatedItemTotal =
+      (item.basePriceInCents + customizationTotal) * item.quantity;
+
+    if (item.totalPriceInCents !== calculatedItemTotal) {
+      this.invalidate(
+        "items",
+        "An order item's total price is incorrect"
+      );
+    }
+
+    return sum + calculatedItemTotal;
+  }, 0);
+
+  if (this.subtotalInCents !== calculatedSubtotal) {
+    this.invalidate(
+      "subtotalInCents",
+      "Order subtotal does not match the item totals"
+    );
+  }
+
+  if (this.totalInCents !== this.subtotalInCents + this.deliveryFeeInCents) {
+    this.invalidate(
+      "totalInCents",
+      "Order total must equal subtotal plus delivery fee"
+    );
+  }
+});
 
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
