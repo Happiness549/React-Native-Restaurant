@@ -2,12 +2,17 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-const authMiddleware = (req: Request,res: Response,next: NextFunction): void => {
+const authMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
   try {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      res.status(401).json({message: "Authentication required",
+      res.status(401).json({
+        message: "Authentication required",
       });
       return;
     }
@@ -15,7 +20,8 @@ const authMiddleware = (req: Request,res: Response,next: NextFunction): void => 
     const token = authHeader.split(" ")[1];
 
     if (!token) {
-      res.status(401).json({message: "Authentication token missing",
+      res.status(401).json({
+        message: "Authentication token missing",
       });
       return;
     }
@@ -28,7 +34,22 @@ const authMiddleware = (req: Request,res: Response,next: NextFunction): void => 
 
     const decoded = jwt.verify(token, secret);
 
-    req.user = decoded;
+    if (
+      typeof decoded !== "object" ||
+      decoded === null ||
+      typeof decoded.userId !== "string" ||
+      (decoded.role !== "customer" && decoded.role !== "admin")
+    ) {
+      res.status(401).json({
+        message: "Invalid token payload",
+      });
+      return;
+    }
+
+    req.user = {
+      userId: decoded.userId,
+      role: decoded.role,
+    };
 
     next();
   } catch (error) {

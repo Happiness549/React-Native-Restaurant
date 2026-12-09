@@ -1,4 +1,3 @@
-
 import jwt from "jsonwebtoken";
 
 const getJwtSecret = (): string => {
@@ -11,6 +10,11 @@ const getJwtSecret = (): string => {
   return secret;
 };
 
-export const generateToken = (userId: string): string => {
-  return jwt.sign({ userId }, getJwtSecret(), {expiresIn: "7d",});
+export const generateToken = (
+  userId: string,
+  role: "customer" | "admin"
+): string => {
+  return jwt.sign({ userId, role }, getJwtSecret(), {
+    expiresIn: "7d",
+  });
 };

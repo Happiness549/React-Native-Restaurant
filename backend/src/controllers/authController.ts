@@ -32,7 +32,7 @@ export const registerUser = async (req: Request,res: Response): Promise<void> =>
       role: "customer",
     });
 
-    const token = generateToken(user._id.toString());
+    const token = generateToken(user._id.toString(), user.role);
 
     res.status(201).json({
       message: "Registration successful",
@@ -84,7 +84,7 @@ export const loginUser = async (req: Request,res: Response): Promise<void> => {
       return;
     }
 
-    const token = generateToken(user._id.toString());
+    const token =  generateToken(user._id.toString(), user.role);
 
     res.status(200).json({
       message: "Login successful",
