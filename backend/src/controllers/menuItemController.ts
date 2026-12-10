@@ -54,3 +54,17 @@ export const getMenuItems = async (req: Request,res: Response): Promise<void> =>
     res.status(500).json({message: "Something went wrong while retrieving menu items",});
   }
 };
+
+export const getAllMenuItems = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const menuItems = await MenuItem.find()
+      .populate("category")
+      .sort({ name: 1 });
+
+    res.status(200).json({menuItems,});
+  } catch (error) {
+    console.error("Get all menu items error:", error);
+
+    res.status(500).json({message: "Something went wrong while retrieving menu items",});
+  }
+};
