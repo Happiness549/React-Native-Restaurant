@@ -124,18 +124,20 @@ export const updateCategory = async (req: Request, res: Response): Promise<void>
 export const deleteCategory = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const category = await Category.findByIdAndDelete(id);
+    const category = await Category.findById(id);
 
-    if (!category) {
-      res.status(404).json({message: "Category not found",});
+    if (!category) {res.status(404).json({message: "Category not found",});
       return;
     }
 
-    res.status(200).json({message: "Category deleted successfully",});
+    category.isActive = false;
+
+    await category.save();
+
+    res.status(200).json({message: "Category deactivated successfully",category,});
   } catch (error) {
     console.error("Delete category error:", error);
 
-    res.status(500).json({message: "Something went wrong while deleting the category",
-    });
+    res.status(500).json({message: "Something went wrong while deactivating the category",});
   }
 };
