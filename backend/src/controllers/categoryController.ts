@@ -66,3 +66,59 @@ export const getAllCategories = async (req: Request, res: Response): Promise<voi
     res.status(500).json({message: "Something went wrong while retrieving categories",});
   }
 };
+
+export const updateCategory = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { name, description, image, isActive } = req.body;
+
+    const category = await Category.findById(id);
+
+    if (!category) {
+      res.status(404).json({
+        message: "Category not found",
+      });
+      return;
+    }
+
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim()) {
+        res.status(400).json({
+          message: "Category name cannot be empty",
+        });
+        return;
+      }
+
+      const existingCategory = await Category.findOne({
+        name: name.trim(),
+        _id: { $ne: id },
+      });
+
+      if (existingCategory) {
+        res.status(409).json({
+          message: "Category name already exists",
+        });
+        return;
+      }
+
+      category.name = name.trim();
+    }
+
+    if (description !== undefined) category.description = description;
+    if (image !== undefined) category.image = image;
+    if (isActive !== undefined) category.isActive = isActive;
+
+    await category.save();
+
+    res.status(200).json({
+      message: "Category updated successfully",
+      category,
+    });
+  } catch (error) {
+    console.error("Update category error:", error);
+
+    res.status(500).json({
+      message: "Something went wrong while updating the category",
+    });
+  }
+};
