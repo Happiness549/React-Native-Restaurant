@@ -38,3 +38,19 @@ export const createMenuItem = async (req: Request, res: Response): Promise<void>
     res.status(500).json({message: "Something went wrong while creating the menu item",});
   }
 };
+
+export const getMenuItems = async (req: Request,res: Response): Promise<void> => {
+  try {
+    const menuItems = await MenuItem.find({isAvailable: true,})
+      .populate({path: "category",match: { isActive: true },})
+      .sort({ name: 1 });
+
+    const availableMenuItems = menuItems.filter((item) => item.category !== null);
+
+    res.status(200).json({menuItems: availableMenuItems,});
+  } catch (error) {
+    console.error("Get menu items error:", error);
+
+    res.status(500).json({message: "Something went wrong while retrieving menu items",});
+  }
+};
