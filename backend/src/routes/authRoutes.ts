@@ -12,6 +12,10 @@ const router = Router();
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.get("/me", authMiddleware, getCurrentUser);
+router.get("/admin-test", authMiddleware, adminMiddleware, (req, res) => {
+    res.status(200).json({message: "Welcome, Admin! Access granted.", user: req.user,});
+  }
+);
 
 
 export default router;
