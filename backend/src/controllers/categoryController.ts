@@ -75,8 +75,7 @@ export const updateCategory = async (req: Request, res: Response): Promise<void>
     const category = await Category.findById(id);
 
     if (!category) {
-      res.status(404).json({
-        message: "Category not found",
+      res.status(404).json({message: "Category not found",
       });
       return;
     }
@@ -95,8 +94,7 @@ export const updateCategory = async (req: Request, res: Response): Promise<void>
       });
 
       if (existingCategory) {
-        res.status(409).json({
-          message: "Category name already exists",
+        res.status(409).json({message: "Category name already exists",
         });
         return;
       }
