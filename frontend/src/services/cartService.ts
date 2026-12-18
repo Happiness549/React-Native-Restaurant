@@ -45,6 +45,10 @@ async function cartRequest(
     throw new Error(result.message || "Unable to update your cart.");
   }
 
+  if (!result.cart) {
+    throw new Error("The server returned an unexpected cart response.");
+  }
+
   return result.cart as Cart;
 }
 
@@ -55,7 +59,7 @@ export function getCart(token: string): Promise<Cart> {
 export function addCartItem(
   token: string,
   data: {
-    menuItem: string;
+    menuItemId: string;
     quantity: number;
     selectedCustomizations: SelectedCustomization[];
   }
@@ -84,3 +88,4 @@ export function removeCartItem(
 export function clearCart(token: string): Promise<Cart> {
   return cartRequest("", token, "DELETE");
 }
+

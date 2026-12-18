@@ -1,11 +1,12 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import MenuItemModal from "../components/MenuItemModal";
+
 import {
   ActivityIndicator,
   Image,
   RefreshControl,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -20,6 +21,7 @@ import {
   setSelectedCategory,
 } from "../store/menuSlice";
 import type { MenuItem } from "../services/menuService";
+import { useRouter } from "expo-router";
 
 const COLORS = {
   cream: "#FAF7F2",
@@ -48,6 +50,9 @@ function getCategoryName(item: MenuItem) {
 
 export default function MenuScreen() {
   const dispatch = useAppDispatch();
+  const router = useRouter();
+
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
 
   const {
     categories,
@@ -88,15 +93,13 @@ export default function MenuScreen() {
 
   return (
     <View style={styles.container}>
-      {/* <StatusBar barStyle="dark-content" backgroundColor={COLORS.cream} /> */}
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={loading}
             onRefresh={() => {
-            dispatch(fetchMenu());
+              dispatch(fetchMenu());
             }}
             tintColor={COLORS.terracotta}
           />
@@ -109,10 +112,19 @@ export default function MenuScreen() {
             <Text style={styles.brandSubtitle}>GOOD FOOD. GOOD COMPANY.</Text>
           </View>
 
-          <View style={styles.profileCircle}>
-            <Text style={styles.profileInitial}>
-              {user?.name?.charAt(0).toUpperCase() || "G"}
-            </Text>
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={styles.cartButton}
+              onPress={() => router.push("/cart")}
+            >
+              <Text style={styles.cartButtonText}>Cart</Text>
+            </TouchableOpacity>
+
+            <View style={styles.profileCircle}>
+              <Text style={styles.profileInitial}>
+                {user?.name?.charAt(0).toUpperCase() || "G"}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -214,7 +226,8 @@ export default function MenuScreen() {
           </View>
 
           <Text style={styles.itemCount}>
-            {filteredItems.length} {filteredItems.length === 1 ? "item" : "items"}
+            {filteredItems.length}{" "}
+            {filteredItems.length === 1 ? "item" : "items"}
           </Text>
         </View>
 
@@ -241,7 +254,7 @@ export default function MenuScreen() {
           </View>
         )}
 
-        {/* Menu cards */}
+        {/* Empty menu */}
         {!loading && filteredItems.length === 0 && !error && (
           <View style={styles.messageCard}>
             <Text style={styles.messageTitle}>Nothing on the table yet</Text>
@@ -251,6 +264,7 @@ export default function MenuScreen() {
           </View>
         )}
 
+        {/* Menu cards */}
         <View style={styles.menuList}>
           {filteredItems.map((item) => (
             <View key={item._id} style={styles.menuCard}>
@@ -286,11 +300,19 @@ export default function MenuScreen() {
                     <Text style={styles.customizable}>Customizable</Text>
                   )}
                 </View>
+
+                <TouchableOpacity
+                  style={styles.addButton}
+                  onPress={() => setSelectedItem(item)}
+                >
+                  <Text style={styles.addButtonText}>Add to cart +</Text>
+                </TouchableOpacity>
               </View>
             </View>
           ))}
         </View>
 
+        {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.footerBrand}>THE TABLE.</Text>
           <Text style={styles.footerText}>
@@ -298,6 +320,13 @@ export default function MenuScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      {/* Customization modal */}
+      <MenuItemModal
+        visible={selectedItem !== null}
+        item={selectedItem}
+        onClose={() => setSelectedItem(null)}
+      />
     </View>
   );
 }
@@ -314,6 +343,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  cartButton: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    borderRadius: 22,
+  },
+  cartButtonText: {
+    color: COLORS.terracotta,
+    fontSize: 12,
+    fontWeight: "800",
   },
   brand: {
     color: COLORS.charcoal,
@@ -526,6 +573,18 @@ const styles = StyleSheet.create({
     color: COLORS.terracotta,
     fontSize: 9,
     fontWeight: "700",
+  },
+  addButton: {
+    backgroundColor: COLORS.terracotta,
+    paddingVertical: 10,
+    borderRadius: 9,
+    marginTop: 12,
+    alignItems: "center",
+  },
+  addButtonText: {
+    color: COLORS.white,
+    fontSize: 11,
+    fontWeight: "800",
   },
   centerMessage: {
     paddingVertical: 45,

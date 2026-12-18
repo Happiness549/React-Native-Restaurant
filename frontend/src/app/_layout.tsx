@@ -12,6 +12,7 @@ export default function RootLayout() {
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
         <Stack.Screen name="menu" />
+        <Stack.Screen name="cart" />
       </Stack>
     </Provider>
   );
