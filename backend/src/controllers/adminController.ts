@@ -19,17 +19,10 @@ export const getAdminDashboard = async (
       recentOrders,
     ] = await Promise.all([
       User.countDocuments({ role: "customer" }),
-
       MenuItem.countDocuments(),
-
       Order.countDocuments(),
-
       Order.aggregate([
-        {
-          $match: {
-            paymentStatus: "paid",
-          },
-        },
+        { $match: { paymentStatus: "paid" } },
         {
           $group: {
             _id: null,
@@ -37,16 +30,9 @@ export const getAdminDashboard = async (
           },
         },
       ]),
-
       Order.aggregate([
-        {
-          $group: {
-            _id: "$status",
-            count: { $sum: 1 },
-          },
-        },
+        { $group: { _id: "$status", count: { $sum: 1 } } },
       ]),
-
       Order.find()
         .populate("user", "name surname email")
         .sort({ createdAt: -1 })
