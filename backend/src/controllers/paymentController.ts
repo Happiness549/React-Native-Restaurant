@@ -1,6 +1,6 @@
 
 import { Request, Response } from "express";
-import mongoose, { Types } from "mongoose";
+import mongoose from "mongoose";
 import { randomUUID } from "crypto";
 
 import Payment from "../models/Payment.js";
