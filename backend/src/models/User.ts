@@ -12,6 +12,7 @@ interface IAddress {
 
 export interface IUser extends Document {
   name: string;
+  surname: string;
   email: string;
   password: string;
   phone: string;
@@ -26,22 +27,27 @@ const addressSchema = new Schema<IAddress>(
     label: {
       type: String,
       required: true,
+      trim: true,
     },
     street: {
       type: String,
       required: true,
+      trim: true,
     },
     suburb: {
       type: String,
       required: true,
+      trim: true,
     },
     city: {
       type: String,
       required: true,
+      trim: true,
     },
     postalCode: {
       type: String,
       required: true,
+      trim: true,
     },
     isDefault: {
       type: Boolean,
@@ -54,6 +60,11 @@ const addressSchema = new Schema<IAddress>(
 const userSchema = new Schema<IUser>(
   {
     name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    surname: {
       type: String,
       required: true,
       trim: true,
